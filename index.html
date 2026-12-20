@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <meta name="description" content="DRONE RUSH — fly fast, collect coins, refuel, outsmart rival drones and race to the top.">
+  <title>DRONE RUSH — Take Flight. Rule the Sky.</title>
+  <style>
+    :root {
+      --bg: #081426;
+      --panel: #10233d;
+      --panel2: #142d4c;
+      --text: #f5f8ff;
+      --muted: #b7c5d9;
+      --blue: #39a8ff;
+      --cyan: #70e4ff;
+      --gold: #ffc64b;
+      --line: #ffffff20;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: #081426eF; backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 950; letter-spacing: .09em; }
+    .logo-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 12px; color: #061426; font-size: 20px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      box-shadow: 0 0 24px #39a8ff55;
+    }
+    .logo span:last-child { font-size: 17px; }
+    .navlinks { display: flex; align-items: center; gap: 26px; color: var(--muted); font-size: 14px; }
+    .navlinks a:hover { color: white; }
+    .nav-cta, .primary, .secondary {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 46px; padding: 0 20px; border-radius: 999px;
+      font-weight: 800; border: 1px solid transparent; cursor: pointer;
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .nav-cta, .primary { color: #061426; background: linear-gradient(100deg, var(--cyan), var(--blue)); }
+    .secondary { color: white; background: #ffffff0c; border-color: var(--line); }
+    .nav-cta:hover, .primary:hover, .secondary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .hero {
+      position: relative; overflow: hidden; isolation: isolate;
+      padding: 82px 0 78px;
+      background:
+        radial-gradient(ellipse at 78% 35%, #1466a966 0, transparent 42%),
+        radial-gradient(ellipse at 15% 80%, #153b6c88 0, transparent 45%),
+        linear-gradient(135deg, #081426 0%, #0c1e36 55%, #102c4d 100%);
+    }
+    .hero:before, .hero:after {
+      content: ""; position: absolute; z-index: -1; border: 1px solid #6ccfff25;
+      border-radius: 50%; width: 580px; height: 580px; right: -110px; top: -160px;
+      box-shadow: 0 0 0 45px #6ccfff08, 0 0 0 95px #6ccfff06;
+    }
+    .hero:after { width: 360px; height: 360px; right: 0; top: -50px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--cyan); font-size: 12px; font-weight: 900;
+      letter-spacing: .16em; text-transform: uppercase;
+      border: 1px solid #70e4ff44; background: #70e4ff0d;
+      padding: 8px 13px; border-radius: 999px;
+    }
+    .eyebrow i { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 12px var(--gold); }
+    h1 { margin: 22px 0 14px; font-size: clamp(48px, 7vw, 82px); line-height: .98; letter-spacing: -.055em; font-weight: 1000; }
+    h1 span { display: block; color: var(--gold); text-shadow: 0 5px 30px #ffc64b25; }
+    .hero-copy { max-width: 560px; color: var(--muted); font-size: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .fineprint { margin-top: 16px; color: #8fa4bf; font-size: 12px; }
+    .art {
+      min-height: 410px; position: relative; display: grid; place-items: center;
+      border: 1px solid #ffffff20; border-radius: 32px;
+      background: linear-gradient(145deg, #ffffff12, #ffffff03);
+      box-shadow: inset 0 1px #ffffff1a, 0 30px 90px #0005;
+      overflow: hidden;
+    }
+    .art:before {
+      content: ""; position: absolute; width: 300px; height: 300px; border-radius: 50%;
+      background: #32baff35; filter: blur(48px);
+    }
+    .drone {
+      position: relative; width: min(88%, 440px); aspect-ratio: 1.2;
+      filter: drop-shadow(0 25px 22px #0009);
+    }
+    .drone svg { width: 100%; height: 100%; overflow: visible; }
+    .coin {
+      position: absolute; display: grid; place-items: center; width: 48px; height: 48px;
+      border-radius: 50%; color: #7a4b00; font-size: 23px; font-weight: 1000;
+      background: linear-gradient(145deg, #fff1a6, #ffb51e 65%, #d77b00);
+      border: 3px solid #ffe28a; box-shadow: 0 8px 24px #ffb51e45;
+    }
+    .coin.c1 { top: 15%; left: 13%; }
+    .coin.c2 { right: 12%; top: 23%; width: 38px; height: 38px; font-size: 18px; }
+    .coin.c3 { bottom: 15%; right: 20%; width: 32px; height: 32px; font-size: 15px; }
+    .fuel-tag {
+      position: absolute; bottom: 22px; left: 22px; padding: 9px 13px;
+      border: 1px solid #70e4ff44; background: #07192bd9; border-radius: 12px;
+      color: var(--cyan); font-size: 12px; font-weight: 900; letter-spacing: .1em;
+    }
+    .stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0b1a2d; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat { padding: 23px 12px; text-align: center; border-right: 1px solid var(--line); }
+    .stat:last-child { border: 0; }
+    .stat strong { display: block; color: var(--cyan); font-size: 21px; }
+    .stat span { color: #9fb1c9; font-size: 12px; }
+    section { padding: 82px 0; }
+    .section-head { max-width: 680px; margin: 0 auto 38px; text-align: center; }
+    .kicker { color: var(--cyan); font-size: 12px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+    h2 { margin: 9px 0 12px; font-size: clamp(30px, 4.5vw, 46px); line-height: 1.1; letter-spacing: -.035em; }
+    .section-head p { color: var(--muted); margin: 0; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature {
+      padding: 25px; border-radius: 20px; border: 1px solid var(--line);
+      background: linear-gradient(145deg, #142b47, #0d1d32);
+    }
+    .feature-icon {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 15px; background: #39a8ff18; color: var(--cyan); font-size: 24px;
+      margin-bottom: 18px;
+    }
+    .feature h3 { margin: 0 0 7px; font-size: 19px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+    .how { background: linear-gradient(180deg, #0b1b30, #0a1728); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: step; }
+    .step { position: relative; padding: 22px 18px; border-top: 2px solid #39a8ff77; background: #ffffff08; border-radius: 0 0 16px 16px; }
+    .step:before { counter-increment: step; content: "0" counter(step); display: block; color: var(--gold); font-size: 13px; font-weight: 950; margin-bottom: 16px; }
+    .step h3 { margin: 0 0 6px; font-size: 17px; }
+    .step p { color: var(--muted); font-size: 13px; margin: 0; }
+    .cta-panel {
+      text-align: center; padding: 54px 24px; border: 1px solid #55c7ff55; border-radius: 28px;
+      background: radial-gradient(ellipse at 50% 0, #1e6aa955, transparent 65%), #10243d;
+    }
+    .cta-panel p { color: var(--muted); max-width: 580px; margin: 0 auto 24px; }
+    footer { border-top: 1px solid var(--line); padding: 30px 0; color: #91a4bd; font-size: 13px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: white; }
+    @media (max-width: 820px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+      .hero { padding: 62px 0; }
+      .art { min-height: 330px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 28px, var(--max)); }
+      .nav { min-height: 62px; }
+      .navlinks { display: none; }
+      .nav-cta { min-height: 40px; padding: 0 15px; font-size: 13px; }
+      .hero { padding: 48px 0; }
+      .hero-copy { font-size: 16px; }
+      .art { min-height: 270px; border-radius: 22px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-right: 0; }
+      .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      section { padding: 62px 0; }
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .actions a { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="logo" href="#" aria-label="DRONE RUSH home">
+        <span class="logo-mark" aria-hidden="true">✦</span><span>DRONE RUSH</span>
+      </a>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-to-play">How to play</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="nav-cta" href="#play">Play the game <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="about">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><i></i> THE SKY IS YOUR ARENA</div>
+          <h1>TAKE FLIGHT.<span>RULE THE SKY.</span></h1>
+          <p class="hero-copy">Pilot your drone through a fast-moving aerial world. Collect coins, keep your fuel topped up, outfly rivals and climb the leaderboard in DRONE RUSH.</p>
+          <div class="actions">
+            <!-- Replace #play with your published game URL when available. -->
+            <a class="primary" href="#play">Start your engines <span aria-hidden="true">&nbsp;→</span></a>
+            <a class="secondary" href="#features">Explore features</a>
+          </div>
+          <div class="fineprint">Fast reflexes. Smart moves. One sky to conquer.</div>
+        </div>
+
+        <div class="art" role="img" aria-label="Illustration of a futuristic racing drone flying among collectible coins">
+          <span class="coin c1" aria-hidden="true">₵</span>
+          <span class="coin c2" aria-hidden="true">₵</span>
+          <span class="coin c3" aria-hidden="true">₵</span>
+          <div class="drone">
+            <svg viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f7fbff"/><stop offset=".45" stop-color="#8da9c5"/><stop offset="1" stop-color="#263c59"/>
+                </linearGradient>
+                <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ff6868"/><stop offset="1" stop-color="#a90f2d"/>
+                </linearGradient>
+                <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8af3ff"/><stop offset="1" stop-color="#0873ce"/>
+                </linearGradient>
+                <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <!-- propeller arms -->
+              <path d="M222 185 L115 112 M298 185 L405 112 M222 220 L115 300 M298 220 L405 300" stroke="#243a55" stroke-width="25" stroke-linecap="round"/>
+              <path d="M222 185 L115 112 M298 185 L405 112 M222 220 L115 300 M298 220 L405 300" stroke="#a9bfd5" stroke-width="8" stroke-linecap="round"/>
+              <!-- propellers -->
+              <g fill="none" stroke="#c9eaff" stroke-width="9" opacity=".85">
+                <ellipse cx="110" cy="99" rx="72" ry="15" transform="rotate(-18 110 99)"/>
+                <ellipse cx="410" cy="99" rx="72" ry="15" transform="rotate(18 410 99)"/>
+                <ellipse cx="110" cy="313" rx="72" ry="15" transform="rotate(18 110 313)"/>
+                <ellipse cx="410" cy="313" rx="72" ry="15" transform="rotate(-18 410 313)"/>
+              </g>
+              <g fill="#182b43" stroke="#9db5ce" stroke-width="5">
+                <circle cx="110" cy="105" r="22"/><circle cx="410" cy="105" r="22"/>
+                <circle cx="110" cy="307" r="22"/><circle cx="410" cy="307" r="22"/>
+              </g>
+              <!-- drone central shell -->
+              <path d="M260 105 C305 130 343 179 344 227 L315 294 Q260 332 205 294 L176 227 C177 179 215 130 260 105Z" fill="url(#body)" stroke="#e6f3ff" stroke-width="5"/>
+              <path d="M260 111 L318 181 L260 211 L202 181Z" fill="url(#red)" stroke="#ffb1ad" stroke-width="4"/>
+              <path d="M202 181 L260 211 L260 309 Q217 299 205 278Z" fill="#263d5a"/>
+              <path d="M318 181 L260 211 L260 309 Q303 299 315 278Z" fill="#49617d"/>
+              <path d="M226 213 Q260 195 294 213 L283 254 Q260 270 237 254Z" fill="#071a30" stroke="#a8c4df" stroke-width="4"/>
+              <path d="M237 225 Q260 212 283 225 L278 242 Q260 252 242 242Z" fill="url(#glass)" filter="url(#glow)"/>
+              <circle cx="260" cy="235" r="7" fill="#e9ffff"/>
+              <path d="M218 284 Q260 305 302 284" fill="none" stroke="#e8f3ff" stroke-width="5" stroke-linecap="round"/>
+              <path d="M247 313 L260 350 L273 313" fill="none" stroke="#38cfff" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+              <path d="M238 350 L260 383 L282 350" fill="none" stroke="#168fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+              <g fill="#ffdf75"><circle cx="215" cy="183" r="7"/><circle cx="305" cy="183" r="7"/></g>
+            </svg>
+          </div>
+          <div class="fuel-tag">⚡ FUEL UP • FLY ON</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats" aria-label="Game highlights">
+      <div class="wrap stats-grid">
+        <div class="stat"><strong>✦</strong><span>Fast-paced drone action</span></div>
+        <div class="stat"><strong>◎</strong><span>Coin collection</span></div>
+        <div class="stat"><strong>⚡</strong><span>Fuel and upgrades</span></div>
+        <div class="stat"><strong>♛</strong><span>Rival challenges</span></div>
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Built for the rush</div>
+          <h2>More than just flying</h2>
+          <p>Every flight is a new chance to make a clever move, take a risk and push your score higher.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon">🪙</div>
+            <h3>Collect coins</h3>
+            <p>Gather coins along your route and make every flight count.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⛽</div>
+            <h3>Refuel to continue</h3>
+            <p>Watch your fuel level, find fuel stops and decide when to spend your coins.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">🚁</div>
+            <h3>Face rival drones</h3>
+            <p>Read the sky, avoid stronger rivals and challenge opponents when the odds are in your favour.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⬆</div>
+            <h3>Upgrade your drone</h3>
+            <p>Build your flying strength and improve your chances of reaching the front.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">🏁</div>
+            <h3>Compete for the top</h3>
+            <p>Chase high scores, beat your best run and take on leaderboard competition.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">🤝</div>
+            <h3>Play together</h3>
+            <p>Challenge friends and enjoy competitive play when social and multiplayer features are available.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how-to-play">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Your flight plan</div>
+          <h2>How to play</h2>
+          <p>Take off, make smart decisions and see how far your skills can take you.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><h3>Launch</h3><p>Take control of your drone and get into the air.</p></article>
+          <article class="step"><h3>Collect</h3><p>Pick up coins and keep an eye on your fuel supply.</p></article>
+          <article class="step"><h3>Choose</h3><p>Refuel, avoid danger and face rivals with a smart strategy.</p></article>
+          <article class="step"><h3>Rise</h3><p>Improve your run, beat your score and aim for the top.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="play">
+      <div class="wrap">
+        <div class="cta-panel">
+          <div class="kicker">Ready for take-off?</div>
+          <h2>Your sky. Your strategy. Your rush.</h2>
+          <p>DRONE RUSH is getting ready for launch. Check back here for the official playable game link and updates.</p>
+          <!-- Replace the href below with the live Instant Game URL when published. -->
+          <a class="primary" href="mailto:YOUR-CONTACT-EMAIL@example.com?subject=DRONE%20RUSH%20Game%20Updates">Get game updates <span aria-hidden="true">&nbsp;→</span></a>
+          <div class="fineprint">The playable game link will be added here after launch.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>© <span id="year">2026</span> DRONE RUSH. All rights reserved.</div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="Privacy_policy.html">Privacy Policy</a>
+        <a href="mailto:hemchandthakuree@yahoo.com">Contact</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
